@@ -39,6 +39,7 @@ type ConfigDefaults = NonNullable<MarmotConfig['defaults']>;
 const WEB_VERB_LABEL: Record<WebVerb, string> = {
   search: 'Search',
   scrape: 'Scrape',
+  fetch: 'Fetch',
   research: 'Research',
   answer: 'Answer',
   crawl: 'Crawl',

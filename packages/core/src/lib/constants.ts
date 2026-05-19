@@ -124,7 +124,11 @@ export const WEB_PROVIDERS = [
   'exa',
   'firecrawl',
   'parallel',
+  'scraperapi',
+  'scrapeops',
+  'scrapingbee',
   'tavily',
+  'zyte',
 ] as const;
 
 export type WebProviderSlug = (typeof WEB_PROVIDERS)[number];
@@ -134,7 +138,11 @@ export const WEB_PROVIDER_DISPLAY_NAMES: Record<WebProviderSlug, string> = {
   exa: 'Exa',
   firecrawl: 'Firecrawl',
   parallel: 'Parallel',
+  scraperapi: 'ScraperAPI',
+  scrapeops: 'ScrapeOps',
+  scrapingbee: 'ScrapingBee',
   tavily: 'Tavily',
+  zyte: 'Zyte',
 };
 
 export const WEB_PROVIDER_API_KEY_ENV_VARS: Record<WebProviderSlug, string> = {
@@ -142,7 +150,11 @@ export const WEB_PROVIDER_API_KEY_ENV_VARS: Record<WebProviderSlug, string> = {
   exa: 'EXA_API_KEY',
   firecrawl: 'FIRECRAWL_API_KEY',
   parallel: 'PARALLEL_API_KEY',
+  scraperapi: 'SCRAPERAPI_API_KEY',
+  scrapeops: 'SCRAPEOPS_API_KEY',
+  scrapingbee: 'SCRAPINGBEE_API_KEY',
   tavily: 'TAVILY_API_KEY',
+  zyte: 'ZYTE_API_KEY',
 };
 
 export const WEB_PROVIDER_BASE_URLS: Record<WebProviderSlug, string> = {
@@ -150,12 +162,17 @@ export const WEB_PROVIDER_BASE_URLS: Record<WebProviderSlug, string> = {
   exa: 'https://api.exa.ai',
   firecrawl: 'https://api.firecrawl.dev',
   parallel: 'https://api.parallel.ai',
+  scraperapi: 'https://api.scraperapi.com',
+  scrapeops: 'https://proxy.scrapeops.io/v1',
+  scrapingbee: 'https://app.scrapingbee.com/api/v1',
   tavily: 'https://api.tavily.com',
+  zyte: 'https://api.zyte.com/v1',
 };
 
 export const WEB_VERBS = [
   'search',
   'scrape',
+  'fetch',
   'research',
   'answer',
   'crawl',

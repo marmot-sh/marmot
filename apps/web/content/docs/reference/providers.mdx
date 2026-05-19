@@ -18,13 +18,17 @@ Every verb runs through a provider. Set a default per verb (run `marmot setup`, 
 
 ## Web data providers
 
-| Provider | Slug | Env var |
-| --- | --- | --- |
-| Brave Search | `brave` | `BRAVE_API_KEY` |
-| Exa | `exa` | `EXA_API_KEY` |
-| Firecrawl | `firecrawl` | `FIRECRAWL_API_KEY` |
-| Parallel | `parallel` | `PARALLEL_API_KEY` |
-| Tavily | `tavily` | `TAVILY_API_KEY` |
+| Provider | Slug | Env var | Best for |
+| --- | --- | --- | --- |
+| Brave Search | `brave` | `BRAVE_API_KEY` | `search`, `answer` |
+| Exa | `exa` | `EXA_API_KEY` | `search`, `scrape`, `research`, `findall` |
+| Firecrawl | `firecrawl` | `FIRECRAWL_API_KEY` | `scrape`, `crawl`, `map`, `search` |
+| Parallel | `parallel` | `PARALLEL_API_KEY` | `search`, `scrape`, `research`, `findall` |
+| ScrapeOps | `scrapeops` | `SCRAPEOPS_API_KEY` | `fetch` (proxy aggregator, 30+ backends) |
+| ScraperAPI | `scraperapi` | `SCRAPERAPI_API_KEY` | `fetch` (JS rendering, Chromium) |
+| ScrapingBee | `scrapingbee` | `SCRAPINGBEE_API_KEY` | `fetch` (residential proxies) |
+| Tavily | `tavily` | `TAVILY_API_KEY` | `search`, `scrape`, `crawl`, `answer` |
+| Zyte | `zyte` | `ZYTE_API_KEY` | `fetch` (POST-based, target-status surfacing) |
 
 ## People and org providers
 
@@ -45,6 +49,8 @@ Not every provider supports every verb. Marmot validates the verb-provider pair 
 
 ### Web data verbs
 
+Cleaned/processed content via `search`, `scrape`, `answer`, `map`, `crawl`, `research`, `findall`:
+
 | Verb | Brave | Exa | Firecrawl | Parallel | Tavily |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | `search` | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -54,6 +60,14 @@ Not every provider supports every verb. Marmot validates the verb-provider pair 
 | `crawl` |  |  | ✓ async |  | ✓ sync |
 | `research` |  | ✓ | ✓ | ✓ | ✓ |
 | `findall` |  | ✓ |  | ✓ |  |
+
+Raw HTML through proxy/unblock services via `fetch`:
+
+| Verb | ScrapeOps | ScraperAPI | ScrapingBee | Zyte |
+| --- | :-: | :-: | :-: | :-: |
+| `fetch` | ✓ | ✓ | ✓ | ✓ |
+
+`fetch` is distinct from `scrape`: it returns the bytes the target served, with knobs for JS rendering, country targeting, and residential proxies. Output format is one of `html` (default), `markdown` (turndown), `text` (tags stripped), or `next` (extract `__NEXT_DATA__` JSON from Next.js Pages Router pages). See the [`fetch` verb docs](/docs/reference/commands/data/fetch).
 
 ### People and org verbs
 
@@ -81,7 +95,7 @@ A handful of cells in the matrix above need a paid plan to work. Listed here so 
 
 ## Discovery: which providers are wired?
 
-`marmot providers list` returns one row per supported provider — all 19, across AI, web, and data — with the env vars it reads. Pass `--check-keys` to also report enabled state, per-env-var set/unset, and an overall `ready` boolean per row.
+`marmot providers list` returns one row per supported provider — all 23, across AI, web, and data — with the env vars it reads. Pass `--check-keys` to also report enabled state, per-env-var set/unset, and an overall `ready` boolean per row.
 
 ```bash
 marmot providers list                # supported providers + env vars (human table on TTY, JSON when piped)

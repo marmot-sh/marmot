@@ -4,6 +4,12 @@ All notable changes to Marmot are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/). Pre-1.0 minor bumps may include breaking changes; patch bumps will not.
 
+## [Unreleased]
+
+### Added
+
+- **New `fetch` verb** for raw-HTML retrieval through proxy/unblock services. Distinct from `scrape` (which returns cleaned markdown via a content-extraction provider), `fetch` returns the bytes the target served — with optional JS rendering, country targeting, residential proxies, and per-request wait/device controls. Four providers ship in this release with clean single-API-key auth: **ScrapeOps** (`SCRAPEOPS_API_KEY`), **ScraperAPI** (`SCRAPERAPI_API_KEY`), **ScrapingBee** (`SCRAPINGBEE_API_KEY`), and **Zyte** (`ZYTE_API_KEY`). Bright Data and Oxylabs are deferred to a future release pending support for their account+zone+password auth shape. Output format is one of `html` (default, raw), `markdown` (turndown), `text` (tags stripped), or `next` (extracts `__NEXT_DATA__` JSON from Next.js Pages Router pages into `pages[].nextData`). Per-URL failures land in `result.data.failed[]` so multi-URL calls degrade gracefully. Harmonized flag set across all four providers: `--render-js`, `--country <iso2>`, `--premium`, `--wait <ms>`, `--device <desktop|mobile>`. `fetch`-mode presets accept the same shape (`urls`, `format`, `renderJs`, `country`, `premium`, `waitMs`, `device`) and the new verb appears in `marmot config show`, `marmot providers list`, and `marmot setup`'s defaults walkthrough.
+
 ## [0.11.4] — 2026-05-14
 
 A small patch that fixes `marmot usage --json` leaking the internal per-request `durations` array on every grouped row. The raw array was scratch state used to compute `durationP50Ms` / `durationP95Ms` and was meant to be stripped before serialization, but only the top-level `totals` block did so. Every row in `by_provider` / `by_verb` / `by_day` / `by_model` shipped the full array — potentially hundreds of numbers per row on a busy week — bloating the JSON output and exposing implementation scratch. The on-disk usage log was never affected (records always carried one `duration_ms` per call).

@@ -7,7 +7,7 @@ import { AICliError } from '@marmot-sh/core';
  */
 const KNOWN_COMMANDS: ReadonlySet<string> = new Set([
   'run', 'image', 'speak', 'transcribe',
-  'search', 'scrape', 'answer', 'map', 'crawl', 'research', 'findall',
+  'search', 'scrape', 'fetch', 'answer', 'map', 'crawl', 'research', 'findall',
   'enrich', 'lookup', 'verify',
   'get', 'tasks',
   'cache', 'preset', 'session',

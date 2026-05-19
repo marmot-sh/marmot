@@ -19,6 +19,7 @@ describe('exaAdapter shape', () => {
     expect(exaAdapter.capabilities).toEqual({
       search: true,
       scrape: true,
+      fetch: false,
       research: true,
       answer: true,
       crawl: false,

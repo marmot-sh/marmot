@@ -55,6 +55,7 @@ const MODE_LABELS: Record<PresetMode, string> = {
   video: 'video → marmot video',
   search: 'search → marmot search',
   scrape: 'scrape → marmot scrape',
+  fetch: 'fetch → marmot fetch',
   answer: 'answer → marmot answer',
   map: 'map → marmot map',
   crawl: 'crawl → marmot crawl',
@@ -334,6 +335,7 @@ function validProvidersForMode(
       return PROVIDERS.filter((p) => Boolean(getProviderAdapter(p).capabilities.video));
     case 'search':
     case 'scrape':
+    case 'fetch':
     case 'answer':
     case 'map':
     case 'crawl':

@@ -100,6 +100,7 @@ export const PRESET_MODES = [
   'transcription',
   'search',
   'scrape',
+  'fetch',
   'answer',
   'map',
   'crawl',
@@ -311,6 +312,28 @@ const presetScrapeSchema = z
   })
   .strict();
 
+const presetFetchSchema = z
+  .object({
+    mode: z.literal('fetch'),
+    preset_id: z.string().uuid().optional(),
+    provider: webProviderSlugSchema.optional(),
+    urls: z.array(z.string().trim().min(1)).optional(),
+    format: z.enum(['html', 'markdown', 'text', 'next']).optional(),
+    renderJs: z.boolean().optional(),
+    country: z.string().trim().min(2).max(3).optional(),
+    premium: z.boolean().optional(),
+    waitMs: z.number().int().min(0).optional(),
+    device: z.enum(['desktop', 'mobile']).optional(),
+    cache: z.boolean().optional(),
+    refresh: z.boolean().optional(),
+    output: z.string().trim().min(1).optional(),
+    raw: z.boolean().optional(),
+    retries: z.number().int().min(0).optional(),
+    timeout: z.number().int().min(1).optional(),
+    session: z.string().trim().min(1).optional(),
+  })
+  .strict();
+
 const presetAnswerSchema = z
   .object({
     mode: z.literal('answer'),
@@ -497,6 +520,7 @@ export const presetSchema = z.discriminatedUnion('mode', [
   presetTranscriptionSchema,
   presetSearchSchema,
   presetScrapeSchema,
+  presetFetchSchema,
   presetAnswerSchema,
   presetMapSchema,
   presetCrawlSchema,
@@ -515,6 +539,7 @@ export type SpeechPreset = z.infer<typeof presetSpeechSchema>;
 export type TranscriptionPreset = z.infer<typeof presetTranscriptionSchema>;
 export type SearchPreset = z.infer<typeof presetSearchSchema>;
 export type ScrapePreset = z.infer<typeof presetScrapeSchema>;
+export type FetchPreset = z.infer<typeof presetFetchSchema>;
 export type AnswerPreset = z.infer<typeof presetAnswerSchema>;
 export type MapPreset = z.infer<typeof presetMapSchema>;
 export type CrawlPreset = z.infer<typeof presetCrawlSchema>;
@@ -603,6 +628,7 @@ export const marmotConfigSchema = z
         video: modeDefaultsSchema.optional(),
         search: webVerbDefaultsSchema.optional(),
         scrape: webVerbDefaultsSchema.optional(),
+        fetch: webVerbDefaultsSchema.optional(),
         research: webVerbDefaultsSchema.optional(),
         answer: webVerbDefaultsSchema.optional(),
         crawl: webVerbDefaultsSchema.optional(),

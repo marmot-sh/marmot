@@ -19,6 +19,7 @@ describe('tavilyAdapter shape', () => {
     expect(tavilyAdapter.capabilities).toEqual({
       search: true,
       scrape: true,
+      fetch: false,
       research: true,
       answer: true,
       crawl: true,

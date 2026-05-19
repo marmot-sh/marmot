@@ -314,7 +314,7 @@ function formatConfigHuman(
   // the 0.3.0 gap where the verb shipped but never appeared in the
   // human config-show output.
   const aiVerbs = ['text', 'image', 'video', 'transcription', 'speech'] as const;
-  const webVerbs = ['search', 'scrape', 'research', 'answer', 'crawl', 'map', 'findall'] as const;
+  const webVerbs = ['search', 'scrape', 'fetch', 'research', 'answer', 'crawl', 'map', 'findall'] as const;
   // Data verbs (enrich/lookup/verify) are first-class everywhere else
   // in the CLI but have been invisible in `marmot config show` until
   // now. Surface them in their own section so users discover that

@@ -22,7 +22,7 @@ describe('handleProvidersListCommand — output modes', () => {
     await handleProvidersListCommand({ json: true }, { env, stdout: cap });
     const parsed = JSON.parse(cap.text());
     expect(Array.isArray(parsed)).toBe(true);
-    expect(parsed).toHaveLength(19);
+    expect(parsed).toHaveLength(23);
     expect(parsed[0]).toHaveProperty('slug');
   });
 
@@ -52,16 +52,28 @@ describe('handleProvidersListCommand — output modes', () => {
 describe('listProviderSummaries', () => {
   const env = { HOME: '/tmp/marmot-test-home' };
 
-  it('returns all 19 providers across AI, web, and data categories', () => {
+  it('returns all 23 providers across AI, web, and data categories', () => {
     const summaries = listProviderSummaries(env);
-    expect(summaries).toHaveLength(19);
+    // 6 AI + 9 web (incl. 4 fetch providers: scrapeops, scraperapi, scrapingbee, zyte)
+    // + 8 data = 23.
+    expect(summaries).toHaveLength(23);
     const aiSlugs = summaries.filter((s) => s.category === 'ai').map((s) => s.slug).sort();
     const webSlugs = summaries.filter((s) => s.category === 'web').map((s) => s.slug).sort();
     const dataSlugs = summaries.filter((s) => s.category === 'data').map((s) => s.slug).sort();
     expect(aiSlugs).toEqual(
       ['anthropic', 'cloudflare', 'ollama', 'openai', 'openrouter', 'vercel'],
     );
-    expect(webSlugs).toEqual(['brave', 'exa', 'firecrawl', 'parallel', 'tavily']);
+    expect(webSlugs).toEqual([
+      'brave',
+      'exa',
+      'firecrawl',
+      'parallel',
+      'scrapeops',
+      'scraperapi',
+      'scrapingbee',
+      'tavily',
+      'zyte',
+    ]);
     expect(dataSlugs).toEqual(
       ['apollo', 'bouncer', 'datagma', 'hunter', 'kickbox', 'pdl', 'tomba', 'zerobounce'],
     );

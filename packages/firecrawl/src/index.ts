@@ -459,6 +459,7 @@ export const firecrawlAdapter: WebProviderAdapter = {
   capabilities: {
     search: true,
     scrape: true,
+    fetch: false,
     research: true,
     answer: false,
     crawl: true,

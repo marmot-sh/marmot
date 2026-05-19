@@ -11,7 +11,11 @@ import { braveAdapter } from '@marmot-sh/brave';
 import { exaAdapter } from '@marmot-sh/exa';
 import { firecrawlAdapter } from '@marmot-sh/firecrawl';
 import { parallelAdapter } from '@marmot-sh/parallel';
+import { scraperapiAdapter } from '@marmot-sh/scraperapi';
+import { scrapeopsAdapter } from '@marmot-sh/scrapeops';
+import { scrapingbeeAdapter } from '@marmot-sh/scrapingbee';
 import { tavilyAdapter } from '@marmot-sh/tavily';
+import { zyteAdapter } from '@marmot-sh/zyte';
 
 import { providersForVerb, verbSupportsProvider } from './web-capabilities.js';
 
@@ -20,7 +24,11 @@ const adapters: Record<WebProviderSlug, WebProviderAdapter> = {
   exa: exaAdapter,
   firecrawl: firecrawlAdapter,
   parallel: parallelAdapter,
+  scraperapi: scraperapiAdapter,
+  scrapeops: scrapeopsAdapter,
+  scrapingbee: scrapingbeeAdapter,
   tavily: tavilyAdapter,
+  zyte: zyteAdapter,
 };
 
 export function getWebProviderAdapter(slug: WebProviderSlug): WebProviderAdapter {

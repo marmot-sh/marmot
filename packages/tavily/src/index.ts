@@ -442,6 +442,7 @@ export const tavilyAdapter: WebProviderAdapter = {
   capabilities: {
     search: true,
     scrape: true,
+    fetch: false,
     research: true,
     answer: true,
     crawl: true,

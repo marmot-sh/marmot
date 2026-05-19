@@ -509,6 +509,7 @@ export type NormalizedVideoRunResult = {
 export type WebProviderCapabilities = {
   search: boolean;
   scrape: boolean;
+  fetch: boolean;
   research: boolean;
   answer: boolean;
   crawl: boolean;
@@ -601,6 +602,54 @@ export type WebScrapePage = {
 export type WebScrapeResult = {
   provider: WebProviderSlug;
   data: { pages: WebScrapePage[]; failed: string[] };
+  usage?: WebUsage;
+  raw?: unknown;
+};
+
+// -- fetch -------------------------------------------------------------------
+
+/** Output shapes for `fetch`. `html` is the raw upstream HTML (default).
+ *  `markdown` is HTML → Markdown via turndown. `text` strips tags. `next`
+ *  extracts the `__NEXT_DATA__` JSON blob from Next.js pages and returns
+ *  it in `nextData` (content stays empty). */
+export type WebFetchFormat = 'html' | 'markdown' | 'text' | 'next';
+
+export type WebFetchInput = {
+  urls: string[];
+  /** Output format. Default 'html'. */
+  format?: WebFetchFormat;
+  /** Render JS (headless browser) before returning HTML. Slower + more credits. */
+  renderJs?: boolean;
+  /** ISO-2 country code for geo-targeting the upstream proxy (e.g., 'us', 'gb'). */
+  country?: string;
+  /** Use residential / premium-tier proxies. Provider-specific cost multiplier. */
+  premium?: boolean;
+  /** Milliseconds to wait after page load. Only meaningful when renderJs. */
+  waitMs?: number;
+  /** Device hint — desktop or mobile user-agent / viewport. */
+  device?: 'desktop' | 'mobile';
+  apiKey?: string;
+  fetchFn?: typeof fetch;
+  abortSignal?: AbortSignal;
+};
+
+export type WebFetchPage = {
+  url: string;
+  /** Upstream HTTP status returned by the proxy / target. */
+  status: number;
+  /** Formatted output for html|markdown|text. Empty string when format='next'. */
+  content: string;
+  format: WebFetchFormat;
+  title?: string | null;
+  /** Parsed `__NEXT_DATA__` JSON when format='next' and the page exposes it. */
+  nextData?: unknown;
+  /** Raw HTML byte length before format conversion. */
+  bytes?: number;
+};
+
+export type WebFetchResult = {
+  provider: WebProviderSlug;
+  data: { pages: WebFetchPage[]; failed: string[] };
   usage?: WebUsage;
   raw?: unknown;
 };
@@ -778,6 +827,10 @@ export type WebProviderAdapter = {
 
   search?(input: WebSearchInput): Promise<WebSearchResult>;
   scrape?(input: WebScrapeInput): Promise<WebScrapeResult>;
+  /** Raw-HTML retrieval through a proxy / unblock service. Distinct from
+   *  `scrape` (which returns cleaned markdown). See WebFetchInput.format
+   *  for output shaping (html | markdown | text | next). */
+  fetch?(input: WebFetchInput): Promise<WebFetchResult>;
   answer?(input: WebAnswerInput): Promise<WebAnswerResult>;
   map?(input: WebMapInput): Promise<WebMapResult>;
   /** Synchronous crawl (Tavily). */

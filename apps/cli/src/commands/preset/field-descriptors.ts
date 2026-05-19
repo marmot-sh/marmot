@@ -145,6 +145,8 @@ const reasoningEnum = ['low', 'medium', 'high'] as const;
 const depthEnum = ['basic', 'standard', 'deep'] as const;
 const freshnessEnum = ['day', 'week', 'month', 'year'] as const;
 const scrapeFormatEnum = ['markdown', 'text', 'html'] as const;
+const fetchFormatEnum = ['html', 'markdown', 'text', 'next'] as const;
+const fetchDeviceEnum = ['desktop', 'mobile'] as const;
 const speechFormatEnum = ['mp3', 'wav', 'flac', 'aac', 'opus'] as const;
 const transcriptionFormatEnum = ['text', 'json', 'srt', 'vtt', 'verbose-json'] as const;
 const enrichTypeEnum = ['person', 'org'] as const;
@@ -779,6 +781,72 @@ export const MODE_FIELDS: Record<PresetMode, FieldDescriptor[]> = {
       label: 'Reranking intent',
       help: 'Reranking query (Tavily reorders chunks against this).',
       appliesTo: ['tavily'],
+    },
+    ...sharedCacheControl,
+    {
+      key: 'raw',
+      flag: 'raw',
+      type: 'bool',
+      label: 'Raw provider response',
+      help: 'Emit provider-native shape under `raw` instead of normalized.',
+    },
+    ...sharedOutput,
+  ],
+
+  fetch: [
+    ...baseShared,
+    {
+      key: 'urls',
+      flag: 'urls',
+      type: 'list-string',
+      label: 'URLs to fetch',
+      help: 'Default URLs fetched on every call.',
+      placeholder: 'e.g. https://example.com',
+    },
+    {
+      key: 'format',
+      flag: 'format',
+      type: 'enum',
+      enumValues: fetchFormatEnum,
+      label: 'Output format',
+      help: 'html (default raw), markdown (via turndown), text, or next (__NEXT_DATA__ JSON).',
+    },
+    {
+      key: 'renderJs',
+      flag: 'render-js',
+      type: 'bool',
+      label: 'Render JavaScript',
+      help: 'Run headless browser before returning HTML (slower, more credits).',
+    },
+    {
+      key: 'country',
+      flag: 'country',
+      type: 'string',
+      label: 'Country code',
+      help: 'ISO-2 country code for geo-targeting the upstream proxy (e.g. us, gb, de).',
+      placeholder: 'us',
+    },
+    {
+      key: 'premium',
+      flag: 'premium',
+      type: 'bool',
+      label: 'Premium / residential proxies',
+      help: 'Use residential or premium-tier proxies (provider-specific cost multiplier).',
+    },
+    {
+      key: 'waitMs',
+      flag: 'wait',
+      type: 'number-int',
+      label: 'Wait after load (ms)',
+      help: 'Milliseconds to wait after page load. Only meaningful with --render-js.',
+    },
+    {
+      key: 'device',
+      flag: 'device',
+      type: 'enum',
+      enumValues: fetchDeviceEnum,
+      label: 'Device',
+      help: 'Desktop or mobile user-agent / viewport.',
     },
     ...sharedCacheControl,
     {
