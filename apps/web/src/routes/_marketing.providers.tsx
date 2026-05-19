@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Brain, Database, Search } from "lucide-react";
+import { ArrowUpRight, Brain, Database, Globe, Search } from "lucide-react";
 
 export const Route = createFileRoute("/_marketing/providers")({
   component: Providers,
@@ -54,6 +54,13 @@ const SEARCH_PROVIDERS: readonly ProviderRow[] = [
   { name: "Tavily", url: "https://tavily.com" },
 ];
 
+const FETCH_PROVIDERS: readonly ProviderRow[] = [
+  { name: "ScrapeOps", url: "https://scrapeops.io" },
+  { name: "ScraperAPI", url: "https://www.scraperapi.com" },
+  { name: "ScrapingBee", url: "https://www.scrapingbee.com" },
+  { name: "Zyte", url: "https://www.zyte.com" },
+];
+
 const ENRICHMENT_PROVIDERS: readonly ProviderRow[] = [
   { name: "Apollo", url: "https://www.apollo.io" },
   { name: "Bouncer", url: "https://www.usebouncer.com" },
@@ -81,6 +88,7 @@ function Providers() {
 
       <ProviderTable title="AI" Icon={Brain} rows={AI_PROVIDERS} />
       <ProviderTable title="Search" Icon={Search} rows={SEARCH_PROVIDERS} />
+      <ProviderTable title="Fetch" Icon={Globe} rows={FETCH_PROVIDERS} />
       <ProviderTable
         title="Enrichment"
         Icon={Database}
