@@ -17,6 +17,7 @@ import { buildLookupCommand } from './commands/lookup.js';
 import { buildMapCommand } from './commands/map.js';
 import { buildResearchCommand } from './commands/research.js';
 import { buildScrapeCommand } from './commands/scrape.js';
+import { buildFetchCommand } from './commands/fetch.js';
 import { buildDoctorCommand } from './commands/doctor.js';
 import { buildSearchCommand } from './commands/search.js';
 import { buildUsageCommand } from './commands/usage.js';
@@ -936,6 +937,7 @@ export function createProgram(): Command {
   // Search and enrichment
   program.addCommand(buildSearchCommand().helpGroup('Search and enrichment'));
   program.addCommand(buildScrapeCommand().helpGroup('Search and enrichment'));
+  program.addCommand(buildFetchCommand().helpGroup('Search and enrichment'));
   program.addCommand(buildAnswerCommand().helpGroup('Search and enrichment'));
   program.addCommand(buildMapCommand().helpGroup('Search and enrichment'));
   program.addCommand(buildCrawlCommand().helpGroup('Search and enrichment'));
@@ -992,6 +994,7 @@ const MODE_TO_VERB: Record<PresetMode, string | null> = {
   transcription: 'transcribe',
   search: 'search',
   scrape: 'scrape',
+  fetch: 'fetch',
   answer: 'answer',
   map: 'map',
   crawl: 'crawl',

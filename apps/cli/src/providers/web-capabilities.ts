@@ -6,7 +6,11 @@
 //   exa         2026-05-02 — _docs/providers/exa.md
 //   firecrawl   2026-05-02 — _docs/providers/firecrawl.md
 //   parallel    2026-05-02 — _docs/providers/parallel.md
+//   scraperapi  2026-05-19 — _docs/providers/scraperapi.md
+//   scrapeops   2026-05-19 — _docs/providers/scrapeops.md
+//   scrapingbee 2026-05-19 — _docs/providers/scrapingbee.md
 //   tavily      2026-05-02 — _docs/providers/tavily.md
+//   zyte        2026-05-19 — _docs/providers/zyte.md
 
 import {
   WEB_PROVIDERS,
@@ -18,6 +22,7 @@ import {
 export const WEB_CAPABILITY_MATRIX: Record<WebVerb, readonly WebProviderSlug[]> = {
   search: ['brave', 'exa', 'firecrawl', 'parallel', 'tavily'],
   scrape: ['exa', 'firecrawl', 'parallel', 'tavily'],
+  fetch: ['scraperapi', 'scrapeops', 'scrapingbee', 'zyte'],
   research: ['exa', 'firecrawl', 'parallel', 'tavily'],
   answer: ['brave', 'exa', 'tavily'],
   crawl: ['firecrawl', 'tavily'],

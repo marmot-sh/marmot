@@ -1,8 +1,12 @@
 # marmot web verbs
 
-Reference for `search`, `scrape`, `answer`, `map`, `crawl`, `research`, `findall`, `get`, `tasks`. All verbs dispatch off `WEB_PROVIDERS = [brave, exa, firecrawl, parallel, tavily]`. Sync verbs return on completion; async verbs submit a job and either poll (`--wait`, default) or return a task id (`--async`).
+Reference for `search`, `scrape`, `fetch`, `answer`, `map`, `crawl`, `research`, `findall`, `get`, `tasks`. All verbs dispatch off `WEB_PROVIDERS = [brave, exa, firecrawl, parallel, scrapeops, scraperapi, scrapingbee, tavily, zyte]`. Sync verbs return on completion; async verbs submit a job and either poll (`--wait`, default) or return a task id (`--async`).
+
+**`scrape` vs `fetch`**: `scrape` returns cleaned markdown via a content-extraction provider (Firecrawl/Exa/Parallel/Tavily). `fetch` returns the raw HTML the target served, through a proxy/unblock provider (ScrapeOps/ScraperAPI/ScrapingBee/Zyte), with knobs for JS rendering and geo. Use `fetch` when you need bytes-from-the-wire or bot-protected pages; `scrape` for clean markdown.
 
 ## Provider matrix
+
+Cleaned-content verbs (brave / exa / firecrawl / parallel / tavily):
 
 | Verb     | brave | exa | firecrawl | parallel | tavily |
 | -------- | ----- | --- | --------- | -------- | ------ |
@@ -14,18 +18,28 @@ Reference for `search`, `scrape`, `answer`, `map`, `crawl`, `research`, `findall
 | research | -     | yes | yes       | yes      | yes    |
 | findall  | -     | yes² | -        | yes      | -      |
 
+Raw-HTML fetch (scrapeops / scraperapi / scrapingbee / zyte):
+
+| Verb     | scrapeops | scraperapi | scrapingbee | zyte |
+| -------- | --------- | ---------- | ----------- | ---- |
+| fetch    | yes       | yes        | yes         | yes  |
+
 ¹ Brave `answer` requires Pro plan. Free keys never receive a `summarizer.key` from `web/search?summary=1`, so the chained `summarizer/search` call has nothing to dereference.
 ² Exa `findall` uses the Websets API; requires Pro/Personal tier. Lower tiers return 401.
 
 ### Env vars and base URLs
 
-| Provider  | API key env var       | Base URL                              |
-| --------- | --------------------- | ------------------------------------- |
-| brave     | `BRAVE_API_KEY`       | `https://api.search.brave.com/res/v1` |
-| exa       | `EXA_API_KEY`         | `https://api.exa.ai`                  |
-| firecrawl | `FIRECRAWL_API_KEY`   | `https://api.firecrawl.dev`           |
-| parallel  | `PARALLEL_API_KEY`    | `https://api.parallel.ai`             |
-| tavily    | `TAVILY_API_KEY`      | `https://api.tavily.com`              |
+| Provider    | API key env var        | Base URL                              |
+| ----------- | ---------------------- | ------------------------------------- |
+| brave       | `BRAVE_API_KEY`        | `https://api.search.brave.com/res/v1` |
+| exa         | `EXA_API_KEY`          | `https://api.exa.ai`                  |
+| firecrawl   | `FIRECRAWL_API_KEY`    | `https://api.firecrawl.dev`           |
+| parallel    | `PARALLEL_API_KEY`     | `https://api.parallel.ai`             |
+| scrapeops   | `SCRAPEOPS_API_KEY`    | `https://proxy.scrapeops.io/v1`       |
+| scraperapi  | `SCRAPERAPI_API_KEY`   | `https://api.scraperapi.com`          |
+| scrapingbee | `SCRAPINGBEE_API_KEY`  | `https://app.scrapingbee.com/api/v1`  |
+| tavily      | `TAVILY_API_KEY`       | `https://api.tavily.com`              |
+| zyte        | `ZYTE_API_KEY`         | `https://api.zyte.com/v1`             |
 
 `--api-key <key>` overrides the env var for one call. `defaults.<verb>.provider` in `~/.marmot/config.json` sets the per-verb default. Per-provider toggle: `providers.<slug>.enabled`.
 
@@ -80,6 +94,45 @@ Multiple URLs in one call are batched per provider where supported.
 ```bash
 marmot scrape https://docs.firecrawl.dev/introduction --provider firecrawl --format markdown
 marmot scrape https://example.com/a https://example.com/b --provider tavily --query "pricing tiers"
+```
+
+### fetch
+
+Raw HTML retrieval through proxy/unblock services. Distinct from `scrape` (which returns cleaned markdown) — `fetch` is the byte-level path with controls for JS rendering, geo, and residential proxies.
+
+```
+marmot fetch <url…> [flags]
+```
+
+| Flag                            | Description                                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `--provider <slug>`             | scrapeops, scraperapi, scrapingbee, zyte                                                     |
+| `--api-key <key>`               | Override env var                                                                             |
+| `--format <html\|markdown\|text\|next>` | Default `html` (raw). `markdown` runs through turndown. `text` strips tags + script/style. `next` extracts `__NEXT_DATA__` JSON from Next.js Pages Router pages into `pages[].nextData`. |
+| `--render-js`                   | Run headless browser before returning HTML. Slower + more credits.                            |
+| `--country <code>`              | ISO-2 country code for geo-targeting the upstream proxy (`us`, `gb`, `de`, …).                |
+| `--premium`                     | Residential / premium-tier proxies. Provider-specific cost multiplier. Zyte ignores (single tier). |
+| `--wait <ms>`                   | Wait after page load. Only meaningful with `--render-js`.                                     |
+| `--device <desktop\|mobile>`    | UA / viewport hint                                                                            |
+| `--raw`, `--json`, `--no-cache`, `--refresh` | (see search)                                                                     |
+
+Per-URL failures (auth/4xx/5xx) land in `result.data.failed[]` rather than throwing the whole call.
+
+```bash
+# Default: raw HTML, no JS rendering — cheapest path
+marmot fetch https://example.com --provider scrapeops
+
+# JS rendering with geo-targeting (e.g. for sites that gate by country)
+marmot fetch https://news.ycombinator.com --provider scraperapi --render-js --country us
+
+# Residential + wait for dynamic content
+marmot fetch https://target.example.com --provider scrapingbee --premium --render-js --wait 3000
+
+# Convert HTML to markdown after fetching (turndown post-step)
+marmot fetch https://example.com --provider scrapeops --format markdown
+
+# Extract __NEXT_DATA__ JSON instead of HTML (Next.js Pages Router only)
+marmot fetch https://pages-router-site.example --provider zyte --format next
 ```
 
 ### answer
@@ -270,7 +323,7 @@ marmot tasks prune --older-than 7
 
 ## Cache flags
 
-Apply only to sync verbs (`search`, `scrape`, `answer`, `map`). Async verbs are not cached.
+Apply only to sync verbs (`search`, `scrape`, `fetch`, `answer`, `map`). Async verbs are not cached.
 
 | Flag         | Read  | Write | Effect                                             |
 | ------------ | ----- | ----- | -------------------------------------------------- |
@@ -282,10 +335,11 @@ Caching is opt-in per provider via `providers.<slug>.cache.enabled` in config. W
 
 ## Presets (0.7.0+)
 
-All seven web verbs accept presets with mode-specific fields:
+All eight web verbs accept presets with mode-specific fields:
 
 - **search** / **answer** / **research**: `query` (positional, concatenates with runtime), `cache`, `refresh`, `output`, `raw`, `session`.
 - **scrape**: `urls` (list — appends with runtime positional), plus the same shared fields.
+- **fetch**: `urls` (list — appends), `format` (`html`/`markdown`/`text`/`next`), `renderJs`, `country`, `premium`, `waitMs`, `device`, plus shared fields.
 - **map** / **crawl**: `url` (positional, scalar — preset can supply the required URL), plus shared fields.
 - **findall**: `objective` (positional, concatenates), plus shared fields.
 - **crawl** / **research**: `instructions` switches **replace → concatenate** in 0.7.0 (Breaking — preset + runtime instructions compose with `\n\n`).

@@ -19,6 +19,7 @@ describe('parallelAdapter shape', () => {
     expect(parallelAdapter.capabilities).toEqual({
       search: true,
       scrape: true,
+      fetch: false,
       research: true,
       answer: false,
       crawl: false,

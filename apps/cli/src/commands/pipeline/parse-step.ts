@@ -26,6 +26,7 @@ const KNOWN_VERBS = new Set([
   'video',
   'search',
   'scrape',
+  'fetch',
   'answer',
   'map',
   'crawl',

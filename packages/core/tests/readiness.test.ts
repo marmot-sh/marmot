@@ -143,8 +143,9 @@ describe('listProviderReadiness', () => {
     expect(apollo?.ready).toBe(true);
   });
 
-  it('covers all 19 providers', () => {
+  it('covers all 23 providers', () => {
+    // 6 AI + 9 web (incl. 4 new fetch providers) + 8 data = 23
     const readiness = listProviderReadiness(null, {});
-    expect(readiness.size).toBe(19);
+    expect(readiness.size).toBe(23);
   });
 });

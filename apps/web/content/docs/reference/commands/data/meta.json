@@ -3,6 +3,7 @@
   "pages": [
     "search",
     "scrape",
+    "fetch",
     "answer",
     "map",
     "crawl",

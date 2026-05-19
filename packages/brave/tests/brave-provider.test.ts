@@ -10,6 +10,7 @@ describe('braveAdapter shape', () => {
     expect(braveAdapter.capabilities).toEqual({
       search: true,
       scrape: false,
+      fetch: false,
       research: false,
       answer: true,
       crawl: false,

@@ -28,6 +28,7 @@ export * from './lib/retry.js';
 export * from './lib/schema.js';
 export * from './lib/status.js';
 export * from './lib/usage.js';
+export * from './lib/web-fetch-format.js';
 export * from './lib/web-poll.js';
 export * from './lib/web-tasks.js';
 

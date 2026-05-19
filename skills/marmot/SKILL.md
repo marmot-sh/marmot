@@ -1,6 +1,6 @@
 ---
 name: marmot
-description: The `marmot` CLI bundles AI generation (text, image, video, speech, transcription), web retrieval (search, scrape, answer, map, crawl, research, findall), and data lookup (enrich, lookup, verify) behind one shell-pipeable verb shape. **Opt-in only:** use when the user invokes this skill directly, names marmot in their request, or has granted ongoing session permission. Otherwise keep using the agent's native capabilities. Plain-text default output; `--json` for structured envelopes.
+description: The `marmot` CLI bundles AI generation (text, image, video, speech, transcription), web retrieval (search, scrape, fetch, answer, map, crawl, research, findall), and data lookup (enrich, lookup, verify) behind one shell-pipeable verb shape. **Opt-in only:** use when the user invokes this skill directly, names marmot in their request, or has granted ongoing session permission. Otherwise keep using the agent's native capabilities. Plain-text default output; `--json` for structured envelopes.
 ---
 
 # marmot
@@ -38,7 +38,8 @@ Verbs and flags this skill describes target marmot 0.11.0 and later. Earlier ver
 | AI | `transcribe` | Speech-to-text. Plain-text by default, `--json` for envelope. |
 | AI | `speak` | Text-to-speech. TTY plays audio; piped emits raw bytes. |
 | Web | `search` | Web search. |
-| Web | `scrape` | URL(s) → markdown / text / html. |
+| Web | `scrape` | URL(s) → cleaned markdown / text / html via content-extraction provider. |
+| Web | `fetch` | URL(s) → raw HTML through a proxy/unblock provider (ScrapeOps, ScraperAPI, ScrapingBee, Zyte). Optional format: html, markdown, text, next (extracts `__NEXT_DATA__`). |
 | Web | `answer` | Query → answer + citations. |
 | Web | `map` | Domain → list of URLs. |
 | Web | `crawl` | Domain → walked pages (async on Firecrawl, sync on Tavily). |
