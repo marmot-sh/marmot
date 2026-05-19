@@ -28,12 +28,12 @@ Marmot gives agents one shell-native command shape for external calls. Instead o
 
 It also lets each task use the right model. A quick classification, a local or private prompt, and a long synthesis do not need to run through the same model your main agent or subagent is configured with. Marmot lets you choose faster, cheaper, local, or stronger models at the command level.
 
-- 🔌 **One shape, many providers.** Same flags across OpenRouter, Anthropic, OpenAI, Vercel AI Gateway, Cloudflare Workers AI, and Ollama for AI; Brave, Exa, Firecrawl, Parallel, Tavily for web; Apollo, Hunter, PDL, Tomba, Bouncer, Datagma, ZeroBounce, Kickbox for data.
+- 🔌 **One shape, many providers.** Same flags across OpenRouter, Anthropic, OpenAI, Vercel AI Gateway, Cloudflare Workers AI, and Ollama for AI; Brave, Exa, Firecrawl, Parallel, Tavily for web search; ScrapeOps, ScraperAPI, ScrapingBee, Zyte for raw-HTML fetch; Apollo, Hunter, PDL, Tomba, Bouncer, Datagma, ZeroBounce, Kickbox for enrichment.
 - 🤖 **Agent-friendly.** Default plain-text output for piping; `--json` envelope for structured parsing.
 - 🧰 **Composable.** Chain verbs through pipes: `marmot search ... | marmot "summarize"`.
 - 🪵 **Predictable.** Stable exit codes, stderr/stdout separation, deterministic JSON envelope shapes.
 - 💾 **Optional response cache.** Disabled by default; enable per-provider for repeat calls.
-- 🪟 **Sessions and presets.** Persist chat history; save flag bundles for reuse.
+- 🪟 **Sessions, presets, and pipelines.** Persist chat history; save flag bundles for reuse; chain multi-step workflows by name.
 
 ## Installation
 
@@ -103,16 +103,24 @@ Enrich a person from an email:
 marmot enrich --type person --email tcook@apple.com
 ```
 
+Fetch raw HTML through a proxy/unblock provider (JS rendering, geo, residential proxies). Distinct from `scrape` — `fetch` returns the bytes the target served, with optional `--format markdown|text|next`:
+
+```bash
+marmot fetch https://example.com --provider scrapeops --render-js --country us
+```
+
 ## Command reference
 
 | Category | Command | Purpose |
 | --- | --- | --- |
 | **AI** | `marmot <prompt>` | Text generation |
 | | `marmot image <prompt>` | Image generation |
+| | `marmot video <prompt>` | Video generation (Veo, Sora, Kling, etc. — async) |
 | | `marmot speak <text>` | Text-to-speech |
 | | `marmot transcribe <audio>` | Speech-to-text |
 | **Web** | `marmot search <query>` | Web search |
-| | `marmot scrape <url...>` | URL(s) → markdown |
+| | `marmot scrape <url...>` | URL(s) → cleaned markdown via content-extraction provider |
+| | `marmot fetch <url...>` | URL(s) → raw HTML via proxy/unblock provider (`--render-js`, `--country`, `--format html\|markdown\|text\|next`) |
 | | `marmot answer <query>` | Answer with citations |
 | | `marmot map <url>` | List URLs on a domain |
 | | `marmot crawl <url>` | Walk a domain, return pages |
@@ -126,10 +134,18 @@ marmot enrich --type person --email tcook@apple.com
 | **Config** | `marmot setup` | Interactive setup |
 | | `marmot config show/set/unset/path` | Read/write config |
 | | `marmot providers list` | Inspect providers |
+| | `marmot models list` | List models for an AI provider |
 | | `marmot cache stats/clear/refresh` | Manage caches |
+| | `marmot doctor` | Diagnose env / config issues |
+| | `marmot completions <shell>` | Print shell completion script |
+| | `marmot about` | Version + build info |
+| | `marmot api` | API utility (Anthropic-compatible) |
 | **Presets** | `marmot preset create/list/show/delete` | Saved invocation bundles |
 | | `marmot @<name> ...` | Use a preset |
+| **Pipelines** | `marmot pipeline create/list/show/run/delete` | Multi-step workflows by name |
 | **Sessions** | `marmot session create/use/show/...` | Persistent chat sessions |
+| **History** | `marmot history` | Inspect prior calls (per-session or global) |
+| | `marmot usage` | Token/credit usage report |
 
 For the full flag list on any verb, run `marmot <verb> --help` (or `marmot help <verb>`).
 
@@ -185,6 +201,21 @@ marmot session export research    # export as jsonl or markdown
 ```
 
 Stateless mode (logs only, no history threading) is also available with `--mode stateless`.
+
+## Pipelines
+
+Save multi-step workflows that pipe data between verbs. Each step's stdout becomes the next step's stdin.
+
+```bash
+marmot pipeline create site-summary \
+  --step 'map {url} --provider firecrawl --limit 5' \
+  --step 'fetch --provider scrapeops --format markdown' \
+  --step 'summarize site content under 200 words'
+
+marmot pipeline run site-summary --arg url=https://example.com
+```
+
+Pipeline steps can be inline verb invocations or references to existing presets (`@preset-name`). Pipelines compose naturally with `--session` so a multi-step run lands in one session record.
 
 ## Agent skill
 
