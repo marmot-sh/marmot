@@ -1,6 +1,6 @@
 {
   "name": "@marmot-sh/scraperapi",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "@marmot-sh adapter for ScraperAPI — proxy + headless-browser API for raw-HTML fetch.",
   "type": "module",
   "private": true,

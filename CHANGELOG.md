@@ -4,6 +4,15 @@ All notable changes to Marmot are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/). Pre-1.0 minor bumps may include breaking changes; patch bumps will not.
 
+## [0.12.1] — 2026-05-19
+
+A docs-only patch. Republishes the npm tarballs with refreshed READMEs for both `@marmot-sh/cli` and `marmot-sh` so the package pages on npmjs.com reflect the current verb surface.
+
+### Changed
+
+- **`apps/cli/README.md` command reference now lists all 32 top-level commands.** Previously omitted: `video`, `fetch`, `pipeline`, `models`, `usage`, `history`, `doctor`, `completions`, `about`, `api`. Also refreshed the provider bullet to match the four-category grouping used elsewhere (AI / Search / Fetch / Enrichment), added a `fetch --render-js --country` example to the Quickstart, mentioned pipelines in the features list, and added a dedicated **Pipelines** section paralleling Presets and Sessions.
+- **`apps/marmot-sh/README.md` rewritten as a near-mirror of the cli README.** Previously a 70-line stub showing only install + 3-line usage. Visitors landing on `npmjs.com/package/marmot-sh` now get the same depth of content as visitors to `@marmot-sh/cli`, with the install snippet leading with `npm i -g marmot-sh` and a "What this package is" callout explaining the alias relationship to `@marmot-sh/cli`.
+
 ## [0.12.0] — 2026-05-19
 
 A feature release that adds a new web verb and four scraping-proxy providers. The headline change is a sibling to `scrape`: where `scrape` returns cleaned markdown from a content-extraction provider, the new `fetch` verb returns raw HTML through a proxy/unblock provider, with toggles for JS rendering, country targeting, residential proxies, and per-request wait/device controls.
