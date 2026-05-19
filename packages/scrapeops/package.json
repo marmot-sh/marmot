@@ -1,6 +1,6 @@
 {
   "name": "@marmot-sh/scrapeops",
-  "version": "0.11.4",
+  "version": "0.12.0",
   "description": "@marmot-sh adapter for ScrapeOps — proxy aggregator for raw-HTML fetch with JS rendering, geo-targeting, and residential proxies.",
   "type": "module",
   "private": true,

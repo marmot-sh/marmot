@@ -4,11 +4,17 @@ All notable changes to Marmot are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/). Pre-1.0 minor bumps may include breaking changes; patch bumps will not.
 
-## [Unreleased]
+## [0.12.0] — 2026-05-19
+
+A feature release that adds a new web verb and four scraping-proxy providers. The headline change is a sibling to `scrape`: where `scrape` returns cleaned markdown from a content-extraction provider, the new `fetch` verb returns raw HTML through a proxy/unblock provider, with toggles for JS rendering, country targeting, residential proxies, and per-request wait/device controls.
 
 ### Added
 
 - **New `fetch` verb** for raw-HTML retrieval through proxy/unblock services. Distinct from `scrape` (which returns cleaned markdown via a content-extraction provider), `fetch` returns the bytes the target served — with optional JS rendering, country targeting, residential proxies, and per-request wait/device controls. Four providers ship in this release with clean single-API-key auth: **ScrapeOps** (`SCRAPEOPS_API_KEY`), **ScraperAPI** (`SCRAPERAPI_API_KEY`), **ScrapingBee** (`SCRAPINGBEE_API_KEY`), and **Zyte** (`ZYTE_API_KEY`). Bright Data and Oxylabs are deferred to a future release pending support for their account+zone+password auth shape. Output format is one of `html` (default, raw), `markdown` (turndown), `text` (tags stripped), or `next` (extracts `__NEXT_DATA__` JSON from Next.js Pages Router pages into `pages[].nextData`). Per-URL failures land in `result.data.failed[]` so multi-URL calls degrade gracefully. Harmonized flag set across all four providers: `--render-js`, `--country <iso2>`, `--premium`, `--wait <ms>`, `--device <desktop|mobile>`. `fetch`-mode presets accept the same shape (`urls`, `format`, `renderJs`, `country`, `premium`, `waitMs`, `device`) and the new verb appears in `marmot config show`, `marmot providers list`, and `marmot setup`'s defaults walkthrough.
+
+### Changed
+
+- **`WebProviderCapabilities` interface gains a required `fetch: boolean` field.** Internal change for the five existing web adapters (all set to `false`); affects external adapters only if any exist outside the workspace.
 
 ## [0.11.4] — 2026-05-14
 
