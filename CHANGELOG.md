@@ -4,6 +4,17 @@ All notable changes to Marmot are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/). Pre-1.0 minor bumps may include breaking changes; patch bumps will not.
 
+## [Unreleased]
+
+### Added
+
+- **OpenRouter speech models now carry their supported voices.** `refreshSpeechModels()` maps the catalog's `supported_voices` field into each cached model's `voices` list (previously always empty), which also unblocks `marmot setup`'s speech voice picker for OpenRouter — it only prompts when a model reports more than one voice.
+
+### Fixed
+
+- **`marmot speak` no longer injects the OpenAI-only voice `alloy` for OpenRouter models.** The adapter silently defaulted `voice` to `alloy` when none was given; 8 of the 9 models in OpenRouter's speech catalog don't support it, and OpenRouter's gateway returns an opaque HTTP 500 instead of a usable error. The adapter now omits `voice` entirely unless one is supplied, and `speak` auto-resolves a default from the model's cached voice list (refreshing the cache if the model isn't in it yet) before making the request. If a model has no known voices, `speak` fails fast with a clear error naming the model and suggesting `--voice` or `marmot setup`, instead of letting the request reach OpenRouter.
+- **OpenRouter model-catalog refresh no longer rejects the entire response over a single model's `context_length: 0`.** The schema required `context_length` (top-level and under `top_provider`) to be positive; OpenRouter's live catalog reports `0` for at least one real model (`microsoft/mai-voice-2`), which failed validation and broke `refreshModels`/`refreshSpeechModels`/etc. for every model, not just that one — including `marmot setup`'s OpenRouter model pickers and the new speech voice auto-resolution above. Both fields now accept `0`.
+
 ## [0.12.1] — 2026-05-19
 
 A docs-only patch. Republishes the npm tarballs with refreshed READMEs for both `@marmot-sh/cli` and `marmot-sh` so the package pages on npmjs.com reflect the current verb surface.

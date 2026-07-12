@@ -183,7 +183,7 @@ Providers: `openai`, `openrouter`, `vercel`, `cloudflare`.
 | `--provider <slug>` | Speech-capable provider. |
 | `--model <id>` | TTS model. |
 | `--api-key <key>` | Override env key. |
-| `--voice <name>` | Voice id, provider-specific. |
+| `--voice <name>` | Voice id, provider-specific. If omitted for `openrouter`, marmot auto-picks the model's first catalog voice. |
 | `--format <fmt>` | `mp3` (default), `wav`, `flac`, `aac`, `opus`. |
 | `--speed <n>` | Playback speed 0.25–4.0. OpenAI only. |
 | `--instructions <text>` | Steering for steerable voices (e.g. `gpt-4o-mini-tts`). |

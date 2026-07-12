@@ -51,7 +51,7 @@ For cross-cutting flags see [Common flags](/docs/reference/commands/common-flags
 | Flag | Description |
 | --- | --- |
 | `--model <id>` | Speech model. Defaults to provider's default. |
-| `--voice <name>` | Voice id (provider-specific). |
+| `--voice <name>` | Voice id (provider-specific). If omitted for `openrouter`, marmot picks the model's first catalog voice automatically. |
 | `--format <fmt>` | Audio format: `mp3` (default), `wav`, `flac`, `aac`, `opus`. |
 | `--speed <n>` | Playback speed multiplier (0.25–4.0). OpenAI only. |
 | `--instructions <text>` | Steering text for steerable voices (e.g. gpt-4o-mini-tts). |

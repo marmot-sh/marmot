@@ -12,6 +12,10 @@ import {
   assertProviderEnabled,
   resolveProviderAuth,
 } from '@marmot-sh/core';
+import {
+  ensureProviderSpeechCache,
+  forceRefreshProviderSpeechCache,
+} from '@marmot-sh/core';
 import { AICliError, toAICliError } from '@marmot-sh/core';
 import { parseProviderOptions } from '../lib/provider-options.js';
 import {
@@ -201,9 +205,36 @@ export async function handleSpeechRunCommand(
     );
   }
 
-  // Speech model lists are hardcoded curated sets (3–5 per provider).
-  // Skip cache validation; the provider API will reject invalid model ids
-  // with a clean error.
+  // OpenAI/Vercel/Cloudflare speech model lists are hardcoded curated sets;
+  // OpenRouter's is live-fetched and cached (24h TTL) since its catalog
+  // (and each model's supported voices) changes independently of a release.
+  // We don't pre-validate the model id here either way -- the provider API
+  // rejects an invalid one with a clean error -- but OpenRouter needs a
+  // voice up front (see below), so its cache gets consulted regardless.
+
+  // OpenRouter requires a voice for most models and mishandles an invalid
+  // one as an opaque 500, so when the caller didn't supply one (no --voice,
+  // no config default, no preset), fall back to the model's first catalog
+  // voice instead of leaving it unset. Look the model up in the cached
+  // speech catalog, forcing a live refresh if it's missing there (e.g. a
+  // model added after the cache was last populated).
+  if (input.provider === 'openrouter' && !input.voice && adapter.refreshSpeechModels) {
+    const cacheInput = { provider: input.provider, adapter, apiKey, env, fetchFn: dependencies.fetchFn, now: dependencies.now };
+    let speechCache = (await ensureProviderSpeechCache(cacheInput)).cache;
+    let cachedModel = speechCache.models.find((m) => m.id === model);
+    if (!cachedModel) {
+      speechCache = (await forceRefreshProviderSpeechCache(cacheInput)).cache;
+      cachedModel = speechCache.models.find((m) => m.id === model);
+    }
+    const autoVoice = cachedModel?.voices[0];
+    if (!autoVoice) {
+      throw new AICliError(
+        'validation',
+        `OpenRouter model "${model}" has no known voice. Pass --voice, or run "marmot setup" to pick one.`,
+      );
+    }
+    input.voice = autoVoice;
+  }
 
   // Privacy-safe usage extras computed before the call so the error path
   // logs the same shape as the success path.
