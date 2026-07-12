@@ -83,7 +83,9 @@ const openRouterModelSchema = z.object({
   canonical_slug: z.string().nullable().optional(),
   description: z.string().nullable().optional(),
   created: z.number().int().optional(),
-  context_length: z.number().int().positive().optional(),
+  // nonnegative, not positive: some models (e.g. microsoft/mai-voice-2, a
+  // speech model) report context_length: 0 rather than omitting the field.
+  context_length: z.number().int().nonnegative().optional(),
   supported_parameters: z.array(z.string()).optional(),
   architecture: z.object({
     input_modalities: z.array(z.string()).nullable().optional(),
@@ -92,7 +94,7 @@ const openRouterModelSchema = z.object({
     instruct_type: z.string().nullable().optional(),
   }).nullable().optional(),
   top_provider: z.object({
-    context_length: z.number().int().positive().nullable().optional(),
+    context_length: z.number().int().nonnegative().nullable().optional(),
     max_completion_tokens: z.number().int().positive().nullable().optional(),
     is_moderated: z.boolean().nullable().optional(),
   }).nullable().optional(),
@@ -102,6 +104,7 @@ const openRouterModelSchema = z.object({
     request: z.string().nullable().optional(),
     image: z.string().nullable().optional(),
   }).nullable().optional(),
+  supported_voices: z.array(z.string()).nullable().optional(),
 });
 
 const openRouterModelsResponseSchema = z.object({
@@ -508,9 +511,9 @@ export const openRouterAdapter: ProviderAdapter = {
       ...(input.providerOptions ?? {}),
       model: input.model,
       input: input.text,
-      voice: input.voice ?? 'alloy',
       response_format: input.format ?? 'mp3',
     };
+    if (input.voice !== undefined) body.voice = input.voice;
     if (typeof input.speed === 'number') body.speed = input.speed;
     // OpenAI-only passthrough; OpenRouter ignores it for non-OpenAI models.
     if (input.instructions) {
@@ -605,10 +608,7 @@ export const openRouterAdapter: ProviderAdapter = {
       models: parsed.data.data.map((m) => ({
         id: m.id,
         name: m.name ?? m.id,
-        // Voices vary per model; OpenRouter doesn't enumerate them in the
-        // models endpoint, so we leave the list empty and let users discover
-        // via the model's own page.
-        voices: [],
+        voices: m.supported_voices ?? [],
         metadata: {
           description: m.description ?? null,
           pricing: m.pricing ?? null,

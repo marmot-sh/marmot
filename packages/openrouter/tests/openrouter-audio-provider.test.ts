@@ -63,7 +63,7 @@ describe('openRouterAdapter.generateSpeech', () => {
     expect(result.voice).toBe('nova');
   });
 
-  it('defaults voice to "alloy" when none is given', async () => {
+  it('omits voice from the request body when none is given', async () => {
     let capturedBody: Record<string, unknown> | undefined;
     await openRouterAdapter.generateSpeech!({
       apiKey: 'sk-or-test',
@@ -74,7 +74,7 @@ describe('openRouterAdapter.generateSpeech', () => {
         return new Response(new Uint8Array([1, 2]), { status: 200 });
       },
     });
-    expect(capturedBody?.voice).toBe('alloy');
+    expect(capturedBody).not.toHaveProperty('voice');
   });
 
   it('defaults response_format to mp3 when none is given', async () => {
@@ -304,6 +304,94 @@ describe('openRouterAdapter.refreshSpeechModels', () => {
       name: 'OpenAI TTS-1',
       voices: [],
     });
+  });
+
+  it('accepts a model with context_length: 0 (e.g. microsoft/mai-voice-2)', async () => {
+    // OpenRouter's live /v1/models response reports context_length: 0 (both
+    // top-level and under top_provider) for at least one real speech model.
+    // A .positive() constraint on that field rejected the entire response
+    // with a schema error, breaking refresh for every model, not just this
+    // one. Regression test for the .nonnegative() relaxation.
+    const payload = {
+      data: [
+        {
+          id: 'microsoft/mai-voice-2',
+          name: 'MAI Voice 2',
+          architecture: { output_modalities: ['speech'] },
+          context_length: 0,
+          top_provider: { context_length: 0, max_completion_tokens: null, is_moderated: false },
+          supported_voices: ['en-US-Harper:MAI-Voice-2'],
+        },
+      ],
+    };
+    const result = await openRouterAdapter.refreshSpeechModels!({
+      apiKey: 'sk-or-test',
+      fetchFn: async () => new Response(JSON.stringify(payload), { status: 200 }),
+    });
+    expect(result.models).toHaveLength(1);
+    expect(result.models[0]).toMatchObject({
+      id: 'microsoft/mai-voice-2',
+      voices: ['en-US-Harper:MAI-Voice-2'],
+    });
+  });
+
+  it('maps supported_voices into the cached voices array', async () => {
+    const payload = {
+      data: [
+        {
+          id: 'zyphra/zonos-v0.1-transformer',
+          name: 'Zonos v0.1 Transformer',
+          architecture: { output_modalities: ['speech'] },
+          supported_voices: ['american_female', 'american_male', 'british_female', 'british_male', 'random'],
+        },
+      ],
+    };
+    const result = await openRouterAdapter.refreshSpeechModels!({
+      apiKey: 'sk-or-test',
+      fetchFn: async () => new Response(JSON.stringify(payload), { status: 200 }),
+    });
+    expect(result.models[0]?.voices).toEqual([
+      'american_female',
+      'american_male',
+      'british_female',
+      'british_male',
+      'random',
+    ]);
+  });
+
+  it('falls back to an empty voices array when supported_voices is null', async () => {
+    const payload = {
+      data: [
+        {
+          id: 'some/model',
+          name: 'Some Model',
+          architecture: { output_modalities: ['speech'] },
+          supported_voices: null,
+        },
+      ],
+    };
+    const result = await openRouterAdapter.refreshSpeechModels!({
+      apiKey: 'sk-or-test',
+      fetchFn: async () => new Response(JSON.stringify(payload), { status: 200 }),
+    });
+    expect(result.models[0]?.voices).toEqual([]);
+  });
+
+  it('falls back to an empty voices array when supported_voices is absent', async () => {
+    const payload = {
+      data: [
+        {
+          id: 'some/model',
+          name: 'Some Model',
+          architecture: { output_modalities: ['speech'] },
+        },
+      ],
+    };
+    const result = await openRouterAdapter.refreshSpeechModels!({
+      apiKey: 'sk-or-test',
+      fetchFn: async () => new Response(JSON.stringify(payload), { status: 200 }),
+    });
+    expect(result.models[0]?.voices).toEqual([]);
   });
 
   it('throws auth when key is missing', async () => {
