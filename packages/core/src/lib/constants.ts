@@ -273,7 +273,7 @@ export const PROVIDER_SPEECH_DEFAULT_MODELS: Partial<Record<ProviderSlug, string
   openai: 'tts-1',
   cloudflare: '@cf/myshell-ai/melotts',
   vercel: 'openai/tts-1',
-  openrouter: 'openai/gpt-4o-mini-tts-2025-12-15',
+  openrouter: 'microsoft/mai-voice-2',
 };
 
 /**
