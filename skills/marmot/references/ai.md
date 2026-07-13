@@ -19,7 +19,7 @@ Five verbs cover text, image, speech, transcription, and video: `run`, `image`, 
 
 | Provider | text | image | speech | STT | video |
 | --- | --- | --- | --- | --- | --- |
-| openrouter | `openai/gpt-oss-120b` | `google/gemini-2.5-flash-image` | `openai/gpt-4o-mini-tts-2025-12-15` | `openai/gpt-4o-transcribe` | `google/veo-3.1-lite` |
+| openrouter | `openai/gpt-oss-120b` | `google/gemini-2.5-flash-image` | `microsoft/mai-voice-2` | `openai/gpt-4o-transcribe` | `google/veo-3.1-lite` |
 | anthropic | `claude-sonnet-4-6` | — | — | — | — |
 | openai | `gpt-4o-mini` | `gpt-image-1` | `tts-1` | `whisper-1` | — |
 | vercel | `anthropic/claude-sonnet-4.6` | `openai/dall-e-3` | `openai/tts-1` | `openai/whisper-1` | `google/veo-3.1-lite` |

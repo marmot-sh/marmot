@@ -13,7 +13,7 @@ describe('openRouterAdapter capabilities', () => {
       transcription: true,
       video: true,
     });
-    expect(openRouterAdapter.defaultSpeechModel).toBe('openai/gpt-4o-mini-tts-2025-12-15');
+    expect(openRouterAdapter.defaultSpeechModel).toBe('microsoft/mai-voice-2');
     expect(openRouterAdapter.defaultTranscriptionModel).toBe('openai/gpt-4o-transcribe');
     expect(typeof openRouterAdapter.generateSpeech).toBe('function');
     expect(typeof openRouterAdapter.refreshSpeechModels).toBe('function');
@@ -297,7 +297,7 @@ describe('openRouterAdapter.refreshSpeechModels', () => {
       'https://openrouter.ai/api/v1/models?output_modalities=speech',
     );
     expect(result.provider).toBe('openrouter');
-    expect(result.defaultModel).toBe('openai/gpt-4o-mini-tts-2025-12-15');
+    expect(result.defaultModel).toBe('microsoft/mai-voice-2');
     expect(result.models).toHaveLength(1);
     expect(result.models[0]).toMatchObject({
       id: 'openai/tts-1',
