@@ -1,6 +1,6 @@
 {
   "name": "@marmot-sh/zyte",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "@marmot-sh adapter for Zyte API — extract HTML with anti-ban, geolocation, and browser rendering.",
   "type": "module",
   "private": true,

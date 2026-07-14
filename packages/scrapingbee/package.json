@@ -1,6 +1,6 @@
 {
   "name": "@marmot-sh/scrapingbee",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "@marmot-sh adapter for ScrapingBee — JS rendering, residential proxies, and screenshot API for raw-HTML fetch.",
   "type": "module",
   "private": true,
