@@ -4,7 +4,9 @@ All notable changes to Marmot are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/). Pre-1.0 minor bumps may include breaking changes; patch bumps will not.
 
-## [Unreleased]
+## [0.13.0] — 2026-07-14
+
+Fixes `marmot speak` on OpenRouter, which failed out of the box for nearly every model. The adapter silently sent the OpenAI-only voice `alloy` whenever none was given, and OpenRouter's gateway turned that invalid voice into an opaque HTTP 500 — so the default speech path was broken for 8 of the 9 models in OpenRouter's catalog. `speak` now resolves a valid voice per model from OpenRouter's own catalog (also unblocking the setup voice picker), the built-in default model moves off a slug OpenRouter has since removed, and a schema fix restores live catalog refreshes.
 
 ### Added
 
